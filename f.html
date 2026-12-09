@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<meta name="robots" content="noindex" />
+<title>가보고 — 친구 초대</title>
+<meta property="og:title" content="가보고 — 친구 초대" />
+<meta property="og:description" content="가보고 앱에서 초대를 열면 서로 친구가 될 수 있어요." />
+<meta property="og:site_name" content="가보고" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:image" content="https://hastyworld.github.io/gabogo-docs/og-gabogo.png" />
+<meta property="og:image:secure_url" content="https://hastyworld.github.io/gabogo-docs/og-gabogo.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="가보고 — 지금 그곳, 그대로. 노란 캐릭터 포또가 카메라를 메고 걷는 그림" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://hastyworld.github.io/gabogo-docs/og-gabogo.png" />
+<!--
+  친구 초대 웹 페이지 — 원본은 저장소 docs/web/f.html, 모루가 gabogo-docs 로 옮긴다(시험 webLanding84).
+  · 앱이 보내는 주소: utils/friendInvite friendInviteUrl → f.html?c={코드}. 조각 주소 #c= 도 받는다.
+  · 바깥 요청·서버 조회 없음 — 누가 초대했는지 모르고, 쓰지 않는다. 코드는 제목·머리 태그에 넣지 않는다(머리 태그는 고정 글).
+  · 자동으로 앱을 열지 않는다 — 앱이 없는 폰에서 브라우저 오류 창이 뜬다. [앱에서 열기] 버튼만.
+  · 주소에서 받은 코드는 검사한 뒤 textContent 로만 넣는다. 틀린 코드면 [앱 열기](nowhere:// — 앱 첫 화면).
+-->
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; color: #1a1a1a; line-height: 1.7; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .date { color: #888; font-size: 14px; }
+  .nav { font-size: 14px; margin-bottom: 8px; }
+  .nav a { color: #b07d00; text-decoration: none; }
+  .card { border: 1px solid #eee; border-radius: 12px; padding: 20px 18px; margin: 20px 0;
+    background: #fffdf7; text-align: center; }
+  .open { display: inline-block; background: #F2A900; color: #3D2B00; font-weight: 700;
+    text-decoration: none; border-radius: 999px; padding: 14px 32px; font-size: 16px; }
+  .open:hover { background: #e09b00; }
+  .hint { color: #888; font-size: 13px; margin-top: 14px; }
+  .label { color: #888; font-size: 13px; margin: 0; }
+  .code { font-size: 32px; font-weight: 700; letter-spacing: 4px; margin: 4px 0 16px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+  .bad { font-weight: 700; }
+  .store { border-top: 1px solid #eee; margin-top: 28px; padding-top: 18px;
+    color: #888; font-size: 14px; }
+  .store p { margin: 4px 0; }
+  .store a { color: #b07d00; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<p class="nav"><a href="./index.html">가보고</a></p>
+<h1>가보고 친구 초대</h1>
+<p class="date">가보고 앱에서 서로 친구가 되는 초대예요.</p>
+
+<div class="card" id="okBox" hidden>
+  <p class="label">초대 코드</p>
+  <p class="code" id="code"></p>
+  <p><a class="open" id="openApp" href="nowhere://">앱에서 열기</a></p>
+  <p><b>앱에서 [친구 되기]를 누르면 서로 친구가 돼요.</b></p>
+  <p class="hint">앱이 없으면 설치한 뒤 이 링크를 다시 눌러 주세요(설치하면 저절로 이어지지는 않아요).</p>
+  <p class="hint">앱 › 마이 › 친구 › [코드 넣기]에 이 코드를 넣어도 돼요.</p>
+  <p class="hint">초대는 7일 동안, 20명까지 쓸 수 있어요.</p>
+</div>
+
+<div class="card" id="badBox">
+  <p class="bad">초대 코드를 읽지 못했어요 — 받은 링크를 다시 눌러 보거나, 앱에서 코드를 직접 넣어 주세요.</p>
+  <p><a class="open" href="nowhere://">앱 열기</a></p>
+</div>
+
+<!-- 스토어 줄 — utils/helpInfo 의 APP_STORE_URL · PLAY_STORE_LIVE 와 같게. 바뀌면 f·c·p·s 네 페이지를 함께(시험 webLanding84) -->
+<div class="store">
+  <p>아이폰: <a href="https://apps.apple.com/kr/app/id6799131366">App Store에서 가보고 받기</a></p>
+  <p>안드로이드는 준비 중이에요.</p>
+</div>
+
+<script>
+  /* rules:begin — utils/friendInvite 와 같은 규칙(시험 webLanding84 가 이 사이를 꺼내 앱 함수와 견준다) */
+  var INVITE_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 헷갈리는 0·O·1·I·L 없음 — 31글자
+  var INVITE_CODE_LENGTH = 8;
+  // 대문자로 · 영숫자만(하이픈·띄어쓰기 뺌) · 8자 · 글자표 안 글자만. 아니면 null(9자를 8자로 자르지 않는다 — 앱과 같다)
+  function normalizeInviteCode(raw) {
+    var v = String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length !== INVITE_CODE_LENGTH) return null;
+    for (var i = 0; i < v.length; i++) {
+      if (INVITE_CODE_ALPHABET.indexOf(v.charAt(i)) < 0) return null;
+    }
+    return v;
+  }
+  // 보여 주는 모양 'K7QM-3XPA'
+  function formatInviteCode(code) {
+    return code.slice(0, 4) + '-' + code.slice(4);
+  }
+  // 앱 링크 — expo-router 가 app/friend-invite/[code] 로 받는다
+  function inviteAppLink(code) {
+    return 'nowhere://friend-invite/' + encodeURIComponent(code);
+  }
+  // ?c= 먼저, 없거나 틀리면 #c=
+  function readInviteCode(search, hash) {
+    var fromQuery = new URLSearchParams(String(search || '')).get('c');
+    var fromHash = new URLSearchParams(String(hash || '').replace(/^#/, '')).get('c');
+    return normalizeInviteCode(fromQuery) || normalizeInviteCode(fromHash);
+  }
+  /* rules:end */
+
+  (function () {
+    var code = readInviteCode(location.search, location.hash);
+    if (!code) return; // 틀린·빈 코드 — 안내 칸 그대로, 버튼은 앱 첫 화면
+    document.getElementById('code').textContent = formatInviteCode(code);
+    document.getElementById('openApp').href = inviteAppLink(code);
+    document.getElementById('okBox').hidden = false;
+    document.getElementById('badBox').hidden = true;
+  })();
+</script>
+</body>
+</html>

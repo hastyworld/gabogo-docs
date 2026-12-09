@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<meta name="robots" content="noindex" />
+<title>가보고 — 다녀온 코스</title>
+<meta property="og:title" content="가보고 — 다녀온 코스" />
+<meta property="og:description" content="누군가 다녀온 코스를 가보고 앱에서 차수별 장소와 현장 숏폼으로 볼 수 있어요." />
+<meta property="og:site_name" content="가보고" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:image" content="https://hastyworld.github.io/gabogo-docs/og-gabogo.png" />
+<meta property="og:image:secure_url" content="https://hastyworld.github.io/gabogo-docs/og-gabogo.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="가보고 — 지금 그곳, 그대로. 노란 캐릭터 포또가 카메라를 메고 걷는 그림" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://hastyworld.github.io/gabogo-docs/og-gabogo.png" />
+<!--
+  다녀온 코스 공유 웹 페이지 — 원본은 저장소 docs/web/c.html, 모루가 gabogo-docs 로 옮긴다(시험 webLanding84).
+  · 앱이 보내는 주소: services/shareService courseShareUrl → c.html?id={코스 id(uuid)}.
+  · 바깥 요청·서버 조회 없음 — 코스 제목·장소·올린 사람을 모르고, 지어내 쓰지 않는다.
+  · 자동으로 앱을 열지 않는다 — 앱이 없는 폰에서 브라우저 오류 창이 뜬다. [앱에서 열기] 버튼만.
+  · id 는 uuid(소문자 8-4-4-4-12)만 — 틀리면 [앱 열기](nowhere:// — 앱 첫 화면).
+-->
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; color: #1a1a1a; line-height: 1.7; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .date { color: #888; font-size: 14px; }
+  .nav { font-size: 14px; margin-bottom: 8px; }
+  .nav a { color: #b07d00; text-decoration: none; }
+  .card { border: 1px solid #eee; border-radius: 12px; padding: 20px 18px; margin: 20px 0;
+    background: #fffdf7; text-align: center; }
+  .open { display: inline-block; background: #F2A900; color: #3D2B00; font-weight: 700;
+    text-decoration: none; border-radius: 999px; padding: 14px 32px; font-size: 16px; }
+  .open:hover { background: #e09b00; }
+  .hint { color: #888; font-size: 13px; margin-top: 14px; }
+  .bad { font-weight: 700; }
+  .store { border-top: 1px solid #eee; margin-top: 28px; padding-top: 18px;
+    color: #888; font-size: 14px; }
+  .store p { margin: 4px 0; }
+  .store a { color: #b07d00; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<p class="nav"><a href="./index.html">가보고</a></p>
+<h1>가보고 다녀온 코스</h1>
+<p class="date">누군가 다녀온 회식·데이트 코스예요. 앱에서 차수별 장소와 현장 숏폼을 볼 수 있어요.</p>
+
+<div class="card">
+  <p id="okLead"><b>가보고 앱에서 이 코스를 열 수 있어요.</b></p>
+  <p class="bad" id="badLine" hidden>코스 주소를 읽지 못했어요 — 받은 링크를 다시 눌러 보거나, 앱에서 직접 찾아 주세요.</p>
+  <p><a class="open" id="openApp" href="nowhere://">앱에서 열기</a></p>
+  <p class="hint">버튼을 눌러도 열리지 않으면 앱이 설치되지 않은 것입니다.</p>
+</div>
+
+<!-- 스토어 줄 — utils/helpInfo 의 APP_STORE_URL · PLAY_STORE_LIVE 와 같게. 바뀌면 f·c·p·s 네 페이지를 함께(시험 webLanding84) -->
+<div class="store">
+  <p>아이폰: <a href="https://apps.apple.com/kr/app/id6799131366">App Store에서 가보고 받기</a></p>
+  <p>안드로이드는 준비 중이에요.</p>
+</div>
+
+<script>
+  /* rules:begin — services/shareService parseDeepLink 의 c.html 규칙과 같게(시험 webLanding84 가 이 사이를 꺼내 돌린다) */
+  var COURSE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  // 앞뒤 빈칸을 떼고 소문자로 맞춘 뒤 uuid 모양만. 아니면 null
+  function normalizeCourseId(raw) {
+    var v = String(raw == null ? '' : raw).trim().toLowerCase();
+    return COURSE_ID_RE.test(v) ? v : null;
+  }
+  // 앱 링크 — expo-router 가 app/visit/[id] 로 받는다
+  function courseAppLink(id) {
+    return 'nowhere://visit/' + id;
+  }
+  function readCourseId(search) {
+    return normalizeCourseId(new URLSearchParams(String(search || '')).get('id'));
+  }
+  /* rules:end */
+
+  (function () {
+    var id = readCourseId(location.search);
+    var btn = document.getElementById('openApp');
+    if (id) {
+      btn.href = courseAppLink(id);
+      return;
+    }
+    // 틀린·빈 id — 앱 첫 화면으로 + 안내 한 줄
+    btn.href = 'nowhere://';
+    btn.textContent = '앱 열기';
+    document.getElementById('okLead').hidden = true;
+    document.getElementById('badLine').hidden = false;
+  })();
+</script>
+</body>
+</html>

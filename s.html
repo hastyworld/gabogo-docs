@@ -21,7 +21,7 @@
 <!--
   숏폼 공유 웹 페이지 — 원본은 저장소 docs/web/s.html, 모루가 gabogo-docs 로 옮긴다(시험 webLanding84).
   · 앱이 보내는 주소: services/shareService shortformShareUrl → s.html?id={숏폼 id(uuid)}.
-  · 88차 — 가게 방문 인증 QR 스티커도 이 페이지: s.html?c={가게 코드 10자}(utils/checkin storeCheckUrl) → [가보고에서 열기] = nowhere://store-check/{코드}.
+  · 88차 — 방문 인증 QR 스티커도 이 페이지(89차 추가 A — 가게·관광지, 화면 글자에서 '가게'를 뗐다): s.html?c={코드 10자}(utils/checkin storeCheckUrl) → [가보고에서 열기] = nowhere://store-check/{코드}.
     id 가 있으면 숏폼이 먼저(앱 parseDeepLink 와 같다). 가게 이름은 쓰지 않는다(서버 조회 없음 — 코드만 보여 준다).
   · 바깥 요청·서버 조회 없음.
   · 자동으로 앱을 열지 않는다 — 앱이 없는 폰에서 브라우저 오류 창이 뜬다. [앱에서 열기] 버튼만.
@@ -55,7 +55,7 @@
 
 <div class="card">
   <p id="okLead"><b>가보고 앱에서 이 숏폼을 볼 수 있어요.</b></p>
-  <p id="storeLead" hidden><b>가보고 앱에서 이 가게의 후기 쓰기 화면이 방문 인증된 채로 열려요.</b></p>
+  <p id="storeLead" hidden><b>가보고 앱에서 이곳의 후기 쓰기 화면이 방문 인증된 채로 열려요.</b></p>
   <p class="bad" id="badLine" hidden>숏폼 주소를 읽지 못했어요 — 받은 링크를 다시 눌러 보거나, 앱에서 직접 찾아 주세요.</p>
   <p><a class="open" id="openApp" href="nowhere://">앱에서 열기</a></p>
   <p class="hint">버튼을 눌러도 열리지 않으면 앱이 설치되지 않은 것입니다.</p>
@@ -110,14 +110,14 @@
     var btn = document.getElementById('openApp');
     var code = readStoreCode(location.search);
     if (code) {
-      document.getElementById('pageTitle').textContent = '가게 방문 인증';
+      document.getElementById('pageTitle').textContent = '방문 인증';
       document.getElementById('pageLead').textContent = '가보고 후기의 방문 인증 QR입니다.';
       document.getElementById('okLead').hidden = true;
       document.getElementById('storeLead').hidden = false;
       document.getElementById('storeNote').hidden = false;
       btn.href = storeCheckAppLink(code);
       btn.textContent = '가보고에서 열기';
-      document.getElementById('idLine').textContent = '가게 코드: ' + formatStoreCode(code);
+      document.getElementById('idLine').textContent = 'QR 코드: ' + formatStoreCode(code);
       return;
     }
     var id = readShortformId(location.search);
@@ -133,7 +133,7 @@
     document.getElementById('badLine').hidden = false;
     // 가게 QR 인데 코드가 틀렸으면 그 말로
     if (new URLSearchParams(String(location.search || '')).get('c') !== null) {
-      document.getElementById('badLine').textContent = '가게 QR 코드를 읽지 못했어요 — 가게에 붙은 QR을 다시 비춰 주세요.';
+      document.getElementById('badLine').textContent = 'QR 코드를 읽지 못했어요 — 이곳에 붙은 QR을 다시 비춰 주세요.';
     }
   })();
 </script>
